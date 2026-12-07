@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>俄文 A2 自學實驗室 v2.0</title>
+  <title>俄文 A2 自學實驗室 v2.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,7 +22,7 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
-    body { font-family: 'Inter', 'Noto Sans TC', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', 'Noto Sans+TC', sans-serif; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -37,27 +37,23 @@
         <div>
           <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-1.5">
             俄文 A2 實驗室
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v2.0</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v2.1</span>
           </h1>
           <p id="daily-date-label" class="text-[11px] text-slate-400">載入今日進度...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- 語速切換 -->
         <button id="speed-toggle" onclick="toggleSpeed()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-cyan-300 transition">
           語速 1.0x
         </button>
-        <!-- 虛擬鍵盤開關 -->
         <button onclick="toggleKeyboard()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="俄文虛擬鍵盤">
           ⌨️ 鍵盤
         </button>
-        <!-- API 設定 -->
         <button onclick="openModal('api-modal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition flex items-center gap-1">
           <span id="api-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           API
         </button>
-        <!-- 備份同步 -->
         <button onclick="openModal('backup-modal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition" title="備份與還原">
           💾
         </button>
@@ -85,7 +81,6 @@
 
     <!-- ==================== 1. 生詞庫分頁 ==================== -->
     <section id="view-vocab" class="space-y-4">
-      <!-- 今日精選橫幅與篩選 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -111,13 +106,11 @@
         </div>
       </div>
 
-      <!-- 生詞卡片列表 -->
       <div id="vocab-list" class="grid grid-cols-1 gap-3"></div>
     </section>
 
     <!-- ==================== 2. 格位與動詞特訓分頁 ==================== -->
     <section id="view-quiz" class="hidden space-y-4">
-      <!-- 測驗模式控制列 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-1.5 text-xs">
           <button onclick="setQuizPool('daily')" id="qpool-daily" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold transition">🔥 今日挑戰 (10題)</button>
@@ -135,7 +128,6 @@
         </div>
       </div>
 
-      <!-- 測驗卡片主體 -->
       <div id="quiz-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
         <div class="flex items-center justify-between text-xs text-slate-400">
           <span id="quiz-progress">第 1 / 10 題</span>
@@ -150,10 +142,8 @@
           <p id="quiz-hint" class="text-xs text-slate-400"></p>
         </div>
 
-        <!-- 選項區（四選一） -->
         <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
-        <!-- 手寫輸入區 -->
         <div id="quiz-type-area" class="hidden space-y-2">
           <div class="flex gap-2">
             <input id="quiz-type-input" type="text" placeholder="請輸入正確詞形（支援虛擬鍵盤）..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-indigo-500" />
@@ -161,13 +151,11 @@
           </div>
         </div>
 
-        <!-- 解析區 -->
         <div id="quiz-feedback" class="hidden rounded-xl p-4 border text-sm space-y-1.5">
           <p id="quiz-feedback-title" class="font-bold"></p>
           <p id="quiz-feedback-exp" class="text-slate-300 text-xs sm:text-sm leading-relaxed"></p>
         </div>
 
-        <!-- 底部導航按鈕 -->
         <div class="pt-2 flex items-center justify-between border-t border-slate-800">
           <span id="quiz-score-label" class="text-xs text-slate-400">本次答對：0 題</span>
           <button onclick="nextQuiz()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition">
@@ -179,7 +167,6 @@
 
     <!-- ==================== 3. AI 俄文語伴分頁 ==================== -->
     <section id="view-chat" class="hidden space-y-3">
-      <!-- 情境選擇 -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span class="text-xs text-slate-400 shrink-0">情境：</span>
@@ -191,10 +178,8 @@
         <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">清空對話</button>
       </div>
 
-      <!-- 對話紀錄框 -->
       <div id="chat-messages" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 h-[52vh] overflow-y-auto space-y-4"></div>
 
-      <!-- 輸入框 -->
       <div class="flex gap-2">
         <input id="chat-input" type="text" placeholder="用俄文回覆（例如：Привет! Я хочу заказать кофе...）" onkeydown="if(event.key==='Enter') sendChatMessage()" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         <button id="chat-send-btn" onclick="sendChatMessage()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-semibold transition">
@@ -263,7 +248,7 @@
   </div>
 
   <script>
-    // ==================== 內建擴充 A2 生詞庫 (24組) ====================
+    // ==================== 內建擴充 A2 生詞庫 (50組) ====================
     const DEFAULT_VOCAB = [
       { id: 1, ru: "объясня́ть / объясни́ть", tag: "動詞體 · + Д.п. + В.п.", zh: "解釋、說明（給某人解釋某事）", ex: "Преподава́тель объясни́л нам но́вое пра́вило.", exZh: "老師向我們解釋了新規則。", mastered: false },
       { id: 2, ru: "привыка́ть / привы́кнуть", tag: "動詞體 · + к + Д.п.", zh: "習慣於（某事/某環境）", ex: "Я уже́ привы́к к холо́дной пого́де в Москве́.", exZh: "我已經習慣莫斯科的寒冷天氣了。", mastered: false },
@@ -288,7 +273,33 @@
       { id: 21, ru: "обраща́ть / обрати́ть внима́ние", tag: "片語 · + на + В.п.", zh: "注意、留意到", ex: "Обрати́те внима́ние на оконча́ние э́того сло́ва.", exZh: "請注意這個單字的詞尾。", mastered: false },
       { id: 22, ru: "проводи́ть / провести́ вре́мя", tag: "片語 · + с + Т.п.", zh: "度過時間（與某人一起）", ex: "Мы отли́чно провели́ вре́мя с друзья́ми.", exZh: "我們和朋友度過了美好的時光。", mastered: false },
       { id: 23, ru: "чувствовать себя́", tag: "反身動詞 · + 副詞", zh: "感覺自己（身體/心情狀態）", ex: "Сего́дня я чу́вствую себя́ гора́здо лу́чше.", exZh: "今天我感覺好多了。", mastered: false },
-      { id: 24, ru: "выбира́ть / вы́брать", tag: "動詞體 · + В.п.", zh: "挑選、選擇", ex: "Она́ до́лго выбира́ла пода́рок для ма́мы.", exZh: "她為媽媽挑了很久的禮物。", mastered: false }
+      { id: 24, ru: "выбира́ть / вы́брать", tag: "動詞體 · + В.п.", zh: "挑選、選擇", ex: "Она́ до́лго выбира́ла пода́рок для ма́мы.", exZh: "她為媽媽挑了很久的禮物。", mastered: false },
+      { id: 25, ru: "напомина́ть / напо́мнить", tag: "動詞體 · + Д.п. + о + П.п.", zh: "提醒、使想起", ex: "Напо́мни мне, пожа́луйста, купи́ть хлеб.", exZh: "請提醒我買麵包。", mastered: false },
+      { id: 26, ru: "сове́товать / посове́товать", tag: "動詞體 · + Д.п. + инф. / В.п.", zh: "建議、給某人出主意", ex: "Что ты посове́туешь почита́ть на выходны́х?", exZh: "你建議週末讀什麼書？", mastered: false },
+      { id: 27, ru: "отказыва́ться / отказа́ться", tag: "動詞體 · + от + Р.п.", zh: "拒絕、放棄（某事/提議）", ex: "Он не стал отказыва́ться от по́мощи.", exZh: "他沒有拒絕這份幫助。", mastered: false },
+      { id: 28, ru: "собира́ться / собра́ться", tag: "動詞體 · + инф. / в + В.п.", zh: "打算、準備去（某地/做某事）", ex: "Куда́ вы собира́етесь пое́хать ле́том?", exZh: "你們夏天打算去哪裡？", mastered: false },
+      { id: 29, ru: "знако́миться / познако́миться", tag: "動詞體 · + с + Т.п.", zh: "認識、結識（某人/某事物）", ex: "Где вы познако́мились с му́жем?", exZh: "你們是在哪裡認識丈夫的？", mastered: false },
+      { id: 30, ru: "проща́ться / попроща́ться", tag: "動詞體 · + с + Т.п.", zh: "告別、道別", ex: "На вокза́ле мы до́лго проща́лись.", exZh: "在火車站我們道別了很久。", mastered: false },
+      { id: 31, ru: "удивля́ться / удиви́ться", tag: "動詞體 · + Д.п.", zh: "驚訝於、感到意外", ex: "Я о́чень удиви́лся его́ отве́ту.", exZh: "我對他的回答感到非常驚訝。", mastered: false },
+      { id: 32, ru: "ра́доваться / обра́доваться", tag: "動詞體 · + Д.п.", zh: "高興、為某事開心", ex: "Де́ти си́льно обра́довались но́вым игру́шкам.", exZh: "孩子們對新玩具感到非常高興。", mastered: false },
+      { id: 33, ru: "жа́ловаться / пожа́ловаться", tag: "動詞體 · + Д.п. + на + В.п.", zh: "抱怨、向某人訴苦", ex: "Он ча́сто жа́луется на уста́лость.", exZh: "他常常抱怨很累。", mastered: false },
+      { id: 34, ru: "извиня́ться / извини́ться", tag: "動詞體 · + пе́ред + Т.п. + за + В.п.", zh: "道歉、向某人致歉", ex: "Извини́те за беспоко́йство, мо́жно вопро́с?", exZh: "打擾了，請問可以問個問題嗎？", mastered: false },
+      { id: 35, ru: "благодари́ть / поблагодари́ть", tag: "動詞體 · + В.п. + за + В.п.", zh: "感謝（某人某事）", ex: "Хочу́ поблагодари́ть вас за по́мощь.", exZh: "我想感謝您的幫忙。", mastered: false },
+      { id: 36, ru: "поздравля́ть / поздра́вить", tag: "動詞體 · + В.п. + с + Т.п.", zh: "祝賀、向某人道賀", ex: "Поздравля́ю тебя́ с днём рожде́ния!", exZh: "祝你生日快樂！", mastered: false },
+      { id: 37, ru: "приглаша́ть / пригласи́ть", tag: "動詞體 · + В.п. + на + В.п. / в + В.п.", zh: "邀請（某人去某處/參加活動）", ex: "Нас пригласи́ли в го́сти на у́жин.", exZh: "他們邀請我們去家裡吃晚餐。", mastered: false },
+      { id: 38, ru: "встреча́ть / встре́тить", tag: "動詞體 · + В.п.", zh: "迎接、遇見、碰面", ex: "Завтра я встре́чу тебя́ у вы́хода из метро́.", exZh: "明天我會在捷運出口接你。", mastered: false },
+      { id: 39, ru: "провожа́ть / проводи́ть", tag: "動詞體 · + В.п. + до + Р.п.", zh: "送行、送某人到某處", ex: "Он проводи́л подру́гу до домо́й.", exZh: "他把女朋友送回家。", mastered: false },
+      { id: 40, ru: "забыва́ть / забы́ть", tag: "動詞體 · + В.п. / о + П.п. / инф.", zh: "忘記、遺忘", ex: "Не забудьте взя́ть с собо́й зо́нт.", exZh: "別忘了隨身帶傘。", mastered: false },
+      { id: 41, ru: "проверя́ть / прове́рить", tag: "動詞體 · + В.п.", zh: "檢查、核對、批改", ex: "Пожа́луйста, прове́рьте ещё раз биле́ты.", exZh: "請再檢查一次車票。", mastered: false },
+      { id: 42, ru: "исправля́ть / испра́вить", tag: "動詞體 · + В.п.", zh: "改正、修改（錯誤）", ex: "Я бы́стро испра́вил оши́бки в те́ксте.", exZh: "我很快就把文章裡的錯誤改好了。", mastered: false },
+      { id: 43, ru: "обсужда́ть / обсуди́ть", tag: "動詞體 · + В.п.", zh: "討論、商討", ex: "На собра́нии мы обсуди́ли план по́ездки.", exZh: "在會議上我們討論了旅行計畫。", mastered: false },
+      { id: 44, ru: "договари́ваться / договори́ться", tag: "動詞體 · + с + Т.п. + о + П.п.", zh: "約定、談妥、達成共識", ex: "Мы договори́лись встре́титься в три часа́.", exZh: "我們約好三點見面。", mastered: false },
+      { id: 45, ru: "меня́ться / измени́ться", tag: "動詞體 · + в + П.п.", zh: "改變、變化", ex: "Пого́да за окном ре́зко измени́лась.", exZh: "窗外的天氣突然變了。", mastered: false },
+      { id: 46, ru: "остава́ться / оста́ться", tag: "動詞體 · + дома / в + П.п.", zh: "留下、保持某狀態", ex: "Из-за дождя́ мы оста́лись до́ма.", exZh: "因為下雨我們留在家裡。", mastered: false },
+      { id: 47, ru: "появля́ться / появи́ться", tag: "動詞體 · + в + П.п. / у + Р.п.", zh: "出現、產生", ex: "В го́роде появи́лось мно́го но́вых кафе́.", exZh: "城裡出現了很多新咖啡館。", mastered: false },
+      { id: 48, ru: "пропада́ть / пропа́сть", tag: "動詞體 · + без ве́сти", zh: "消失、不見、遺失", ex: "Куда́ пропа́л мой блокно́т?", exZh: "我的筆記本跑哪裡去了？", mastered: false },
+      { id: 49, ru: "во вся́ком слу́чае", tag: "插入語 · 固定片語", zh: "無論如何、至少", ex: "Во вся́ком слу́чае, мы попыта́емся.", exZh: "無論如何，我們都會試試看。", mastered: false },
+      { id: 50, ru: "в конце́ концо́в", tag: "插入語 · 固定片語", zh: "畢竟、歸根究柢、最後", ex: "В конце́ концо́в, всё бу́дет хорошо́.", exZh: "總而言之，一切都會好起來的。", mastered: false }
     ];
 
     // ==================== 內建擴充 A2 測驗題庫 (30題) ====================
@@ -314,7 +325,7 @@
       { id: 119, cat: "需要/應該 (第三格)", q: "_____ нужно купить билеты заранее.", hint: "提示：мы（我們需要提前買票）", options: ["Нам", "Мы", "Нас", "Нами"], ans: "Нам", exp: "нужно / надо（需要）的邏輯主語必須使用第三格，人稱代詞 мы 的第三格為 нам。" },
       { id: 120, cat: "否定代詞與前置詞", q: "Он ни _____ не рассказывал о своей поездке.", hint: "提示：никто（他沒對任何人講過他的旅行，前置詞 к 放中間）", options: ["кому", "к кому", "кого", "кем"], ans: "кому", exp: "рассказывать кому（向某人講述）接第三格，否定代詞 никто 的第三格為 никому（不加前置詞直接連寫）。" },
       { id: 121, cat: "否定代詞分寫規則", q: "В воскресенье я ни _____ не ходил.", hint: "提示：никуда / ни к кому（週日我誰家也沒去）", options: ["к кому", "кому", "кого", "о ком"], ans: "к кому", exp: "去某人那裡是 к кому，加上否定詞 ни 時前置詞必須夾在中間，寫成 ни к кому。" },
-      { id: 122, cat: "動詞體 (否定命令式)", q: "Пожалуйста, не _____ окно, здесь дует!", hint: "提示：открывать / открыть（請不要打開窗戶，否定祈使句常用未完成體）", options: ["открывайте", "откройте", "открываете", "откроете"], ans: "открывайте", exp: "表達「禁止、不要做某事」的否定祈使句（не + 命令式），通常使用未完成體動詞 відкривати -> открывайте。" },
+      { id: 122, cat: "動詞體 (否定命令式)", q: "Пожалуйста, не _____ окно, здесь дует!", hint: "提示：открывать / открыть（請不要打開窗戶，否定祈使句常用未完成體）", options: ["открывайте", "откройте", "открываете", "откроете"], ans: "открывайте", exp: "表達「禁止、不要做某事」的否定祈使句（не + 命令式），通常使用未完成體動詞 открывать -> открывайте。" },
       { id: 123, cat: "第四格 (複數無生命)", q: "Я очень люблю _____.", hint: "提示：русские фильмы（我非常喜歡俄羅斯電影）", options: ["русские фильмы", "русских фильмов", "русским фильмам", "русскими фильмами"], ans: "русские фильмы", exp: "любить 接第四格。無生命複數名詞與形容詞的第四格形式與第一格（主格）完全相同。" },
       { id: 124, cat: "時間前置詞 через", q: "Мы увидимся _____.", hint: "提示：одна неделя（一週後見面，через + 第四格）", options: ["через неделю", "через недели", "через неделе", "за неделю"], ans: "через неделю", exp: "表示「過了多久之後」用前置詞 через 加第四格，陰性 неделя 第四格為 неделю。" },
       { id: 125, cat: "完成體表花費時間 (за)", q: "Я написал это эссе _____.", hint: "提示：два часа（我花了兩小時寫完這篇短文，強調完成效率）", options: ["за два часа", "два часа", "через два часа", "на два часа"], ans: "за два часа", exp: "搭配完成體動詞（написал）表示「在多少時間內完成某事」，必須用前置詞 за 加第四格。" },
@@ -327,17 +338,17 @@
 
     // ==================== 狀態管理 ====================
     let state = {
-      vocab: JSON.parse(localStorage.getItem('ru_a2_vocab_v2')) || DEFAULT_VOCAB,
-      quizzes: JSON.parse(localStorage.getItem('ru_a2_quizzes_v2')) || DEFAULT_QUIZZES,
-      wrongIds: JSON.parse(localStorage.getItem('ru_a2_wrong_v2')) || [],
-      chatHistory: JSON.parse(localStorage.getItem('ru_a2_chat_v2')) || [
+      vocab: JSON.parse(localStorage.getItem('ru_a2_vocab_v21')) || DEFAULT_VOCAB,
+      quizzes: JSON.parse(localStorage.getItem('ru_a2_quizzes_v21')) || DEFAULT_QUIZZES,
+      wrongIds: JSON.parse(localStorage.getItem('ru_a2_wrong_v21')) || [],
+      chatHistory: JSON.parse(localStorage.getItem('ru_a2_chat_v21')) || [
         { role: 'ai', ru: 'Приве́т! Я твой языково́й партнёр по ру́сскому языку́. О чём ты хо́чешь поговори́ть сего́дня?', zh: '你好！我是你的俄文語伴。你今天想聊些什麼呢？', tip: '' }
       ],
       apiKey: localStorage.getItem('ru_a2_gemini_key') || '',
       speechRate: 1.0,
       vocabFilter: 'daily',
       quizPoolMode: 'daily',
-      quizInputMode: 'choice', // 'choice' | 'type'
+      quizInputMode: 'choice',
       currentQuizIdx: 0,
       quizScore: 0,
       activeQuizList: [],
@@ -346,13 +357,12 @@
     };
 
     function saveState() {
-      localStorage.setItem('ru_a2_vocab_v2', JSON.stringify(state.vocab));
-      localStorage.setItem('ru_a2_quizzes_v2', JSON.stringify(state.quizzes));
-      localStorage.setItem('ru_a2_wrong_v2', JSON.stringify(state.wrongIds));
-      localStorage.setItem('ru_a2_chat_v2', JSON.stringify(state.chatHistory));
+      localStorage.setItem('ru_a2_vocab_v21', JSON.stringify(state.vocab));
+      localStorage.setItem('ru_a2_quizzes_v21', JSON.stringify(state.quizzes));
+      localStorage.setItem('ru_a2_wrong_v21', JSON.stringify(state.wrongIds));
+      localStorage.setItem('ru_a2_chat_v21', JSON.stringify(state.chatHistory));
     }
 
-    // ==================== 每日種子亂數（確保同一天內容穩定、隔天自動換新） ====================
     function getDailySeed() {
       const d = new Date();
       return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -369,7 +379,6 @@
       return arr;
     }
 
-    // ==================== 初始化 ====================
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date();
       document.getElementById('daily-date-label').textContent = `${today.getMonth() + 1}月${today.getDate()}日 · 每日自動輪替題庫`;
@@ -389,7 +398,6 @@
       }
     }
 
-    // ==================== 分頁與語音 ====================
     function switchTab(tab) {
       ['vocab', 'quiz', 'chat'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
@@ -412,7 +420,6 @@
     function speakRu(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      // 移除重音符號 U+0301 避免部分瀏覽器朗讀破音
       const cleanText = text.replace(/\u0301/g, '').replace(/\//g, ', ');
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'ru-RU';
@@ -580,7 +587,6 @@
       document.getElementById('wrong-count').textContent = state.wrongIds.length;
       document.getElementById('quiz-score-label').textContent = `本次答對：${state.quizScore} 題`;
 
-      // 標示按鈕顏色
       document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
         btn.disabled = true;
         const txt = btn.textContent.trim();
