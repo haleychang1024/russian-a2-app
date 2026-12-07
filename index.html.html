@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой Русский A2 — 專屬俄文自學實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Inter 與 Noto Sans TC 與 PT Sans (西里爾字母極佳顯示效果) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- 載入 Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            cyrillic: ['PT Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 自訂捲軸與微動畫 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    .cyrillic-text {
+      font-family: 'PT Sans', 'Inter', sans-serif;
+      letter-spacing: 0.01em;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-indigo-500/20">
+          Я
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight flex items-center gap-2">
+            Мой Русский <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">A2 專修</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">個人化俄文重音、格位與 AI 語伴實驗室</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 語速切換按鈕 -->
+        <button id="speedToggleBtn" onclick="toggleSpeechRate()" title="切換俄語朗讀語速" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i class="ph ph-speaker-high text-base text-indigo-500"></i>
+          <span id="speedLabel">語速 1.0x</span>
+        </button>
+
+        <!-- 虛擬鍵盤開關 -->
+        <button id="kbHeaderBtn" onclick="toggleKeyboard()" title="開啟/關閉虛擬俄文鍵盤" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i class="ph ph-keyboard text-base text-emerald-500"></i>
+          <span class="hidden sm:inline">俄文鍵盤</span>
+        </button>
+
+        <!-- 深色/淺色模式切換 -->
+        <button onclick="toggleTheme()" title="切換深色/淺色主題" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i id="themeIcon" class="ph ph-sun text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 模組分頁導覽 -->
+    <nav class="max-w-5xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('vocab')" id="tab-vocab" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition">
+        <i class="ph ph-cards text-lg"></i>
+        <span>A2 專屬生詞庫</span>
+        <span id="vocabCountBadge" class="text-xs px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">12</span>
+      </button>
+      <button onclick="switchTab('drill')" id="tab-drill" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition">
+        <i class="ph ph-exam text-lg"></i>
+        <span>格位與動詞體特訓</span>
+      </button>
+      <button onclick="switchTab('tutor')" id="tab-tutor" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition">
+        <i class="ph ph-chats-circle text-lg"></i>
+        <span>AI 俄文語伴與糾錯</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 全域提示訊息框 (替代 alert) -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-28">
+
+    <!-- ==================== 模組 1: A2 專屬生詞庫 ==================== -->
+    <section id="section-vocab" class="animate-fade-in space-y-6">
+      
+      <!-- AI 自動擴充生詞卡片 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2">
+              <i class="ph ph-sparkle text-indigo-500 text-lg"></i>
+              AI 智慧生詞擴充（自動標重音＋格位解析＋例句）
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">輸入任何你在文章或影片看到的俄文單字（原型或變化形皆可），自動生成 A2 學習卡。</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input type="text" id="newWordInput" placeholder="例如：привыкать, объяснить, несмотря на..." class="cyrillic-text w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base" />
+          </div>
+          <button id="addWordAiBtn" onclick="generateWordWithAI()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50">
+            <i class="ph ph-magic-wand text-lg"></i>
+            <span>AI 生成並收錄</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 搜尋與篩選列 -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+          <input type="text" id="vocabSearchInput" oninput="renderVocabList()" placeholder="搜尋俄文單字、中文意思或文法標籤..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button onclick="setVocabFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white transition">全部</button>
+          <button onclick="setVocabFilter('verb')" id="filter-verb" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">動詞體配對</button>
+          <button onclick="setVocabFilter('case')" id="filter-case" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">格位搭配</button>
+          <button onclick="setVocabFilter('star')" id="filter-star" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">⭐ 重點複習</button>
+        </div>
+      </div>
+
+      <!-- 單字卡片網格 -->
+      <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </section>
+
+    <!-- ==================== 模組 2: 格位與動詞體特訓 ==================== -->
+    <section id="section-drill" class="hidden animate-fade-in space-y-6">
+      
+      <!-- 頂部統計與出題控制 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
+            <i class="ph ph-target text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold">A2 核心文法高強度特訓</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              累計答對：<span id="drillScoreText" class="font-bold text-emerald-500">0</span> 題 ｜ 連勝紀錄：<span id="drillStreakText" class="font-bold text-amber-500">0</span> 題
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="drillCategorySelect" onchange="nextDrillQuestion(true)" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+            <option value="all">綜合特訓（六格＋動詞體）</option>
+            <option value="cases">格位變化專攻（2~6格 / в, на）</option>
+            <option value="aspect">動詞體專攻（未完成體 vs 完成體）</option>
+          </select>
+          <button id="generateDrillAiBtn" onclick="generateNewDrillsWithAI()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium flex items-center gap-1.5 transition">
+            <i class="ph ph-sparkle text-sm"></i>
+            <span>AI 生成新題庫</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 測驗題目主卡片 -->
+      <div id="drillCard" class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <span id="drillTagBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+            格位變化
+          </span>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleDrillMode()" id="drillModeToggleBtn" class="text-xs px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+              切換為手寫拼字模式
+            </button>
+          </div>
+        </div>
+
+        <!-- 題目句子 -->
+        <div class="space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <p id="drillSentence" class="cyrillic-text text-xl sm:text-2xl font-bold leading-relaxed text-slate-900 dark:text-white">
+              Вчера́ мы ходи́ли в ______ (но́вый музе́й).
+            </p>
+            <button onclick="speakCurrentDrill()" title="朗讀完整例句" class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 shrink-0 transition">
+              <i class="ph ph-speaker-high text-xl"></i>
+            </button>
+          </div>
+          <p id="drillTranslation" class="text-sm text-slate-500 dark:text-slate-400">
+            昨天我們去了新博物館。（提示：動態方向 в + 第四格）
+          </p>
+        </div>
+
+        <!-- 選擇題作答區 -->
+        <div id="drillOptionsArea" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- 選項由 JS 渲染 -->
+        </div>
+
+        <!-- 手寫輸入作答區 (預設隱藏) -->
+        <div id="drillTypingArea" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="drillTypingInput" placeholder="請輸入正確的俄文變化形式..." class="cyrillic-text flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="checkTypedDrillAnswer()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition">
+              送出答案
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">提示：系統比對時會自動忽略重音符號，專注檢查你的拼字與詞尾變化。</p>
+        </div>
+
+        <!-- 作答結果與文法詳解 -->
+        <div id="drillFeedbackBox" class="hidden rounded-xl p-4 border space-y-2 animate-fade-in">
+          <div class="flex items-center justify-between">
+            <span id="drillFeedbackTitle" class="font-bold text-sm flex items-center gap-1.5"></span>
+            <button onclick="nextDrillQuestion()" class="px-4 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition flex items-center gap-1">
+              <span>下一題</span>
+              <i class="ph ph-arrow-right"></i>
+            </button>
+          </div>
+          <p id="drillExplanationText" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 3: AI 俄文語伴與糾錯室 ==================== -->
+    <section id="section-tutor" class="hidden animate-fade-in space-y-4">
+      
+      <!-- 情境主題選擇列 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">練習情境：</span>
+          <button onclick="setTutorScenario('自由聊天 (Свободная тема)')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white shrink-0 transition">自由聊天</button>
+          <button onclick="setTutorScenario('莫斯科咖啡廳點餐 (В кафе)')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition">☕ 咖啡廳點餐</button>
+          <button onclick="setTutorScenario('週末計畫與邀請 (Планы на выходные)')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition">🎬 週末計畫</button>
+          <button onclick="setTutorScenario('問路與搭乘地鐵 (В метро / На улице)')" class="scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition">🚇 問路與地鐵</button>
+        </div>
+        <button onclick="resetTutorChat()" class="text-xs text-slate-500 hover:text-rose-500 flex items-center gap-1 self-end sm:self-auto transition">
+          <i class="ph ph-arrows-counter-clockwise"></i>
+          <span>重新開始對話</span>
+        </button>
+      </div>
+
+      <!-- 對話訊息視窗 -->
+      <div id="chatMessagesContainer" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm h-[440px] sm:h-[480px] overflow-y-auto space-y-4 flex flex-col">
+        <!-- 初始歡迎訊息 -->
+      </div>
+
+      <!-- 輸入框區域 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-2">
+        <input type="text" id="tutorInput" onkeydown="if(event.key==='Enter') sendTutorMessage()" placeholder="用俄文回覆（例如：Я хочу заказать кофе и круассан...）" class="cyrillic-text flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="sendTutorBtn" onclick="sendTutorMessage()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm flex items-center gap-1.5 shrink-0 transition disabled:opacity-50">
+          <span>發送</span>
+          <i class="ph ph-paper-plane-right text-base"></i>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 浮動虛擬俄文鍵盤 ==================== -->
+  <div id="virtualKeyboard" class="hidden fixed bottom-0 inset-x-0 z-40 bg-slate-100/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-300 dark:border-slate-700 p-2 sm:p-3 shadow-2xl transition-transform">
+    <div class="max-w-4xl mx-auto space-y-1.5">
+      <div class="flex items-center justify-between px-1 pb-1">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <i class="ph ph-keyboard text-indigo-500"></i> 俄文虛擬鍵盤（點擊直接輸入至目前游標欄位）
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="insertRussianChar('\u0301')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/30 transition" title="在母音後方加上重音符號">
+            + 重音 ( ́ )
+          </button>
+          <button onclick="toggleKeyboardCaps()" id="kbCapsBtn" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+            ⇧ 大小寫
+          </button>
+          <button onclick="toggleKeyboard()" class="p-1 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white">
+            <i class="ph ph-x text-base"></i>
+          </button>
+        </div>
+      </div>
+      <!-- 鍵盤按鍵列容器 -->
+      <div id="kbRowsContainer" class="space-y-1.5 select-none"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 狀態管理與初始 A2 資料
+    // =========================================================================
+    const apiKey = ""; // 執行環境會自動注入金鑰
+    let speechRate = 1.0;
+    let currentVocabFilter = 'all';
+    let lastFocusedInput = null;
+    let kbIsUpper = false;
+
+    // 追蹤最後聚焦的文字輸入框，方便虛擬鍵盤輸入
+    document.addEventListener('focusin', (e) => {
+      if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
+        lastFocusedInput = e.target;
+      }
+    });
+
+    // 預設 A2 精選生詞庫（涵蓋完成/未完成體、格位支配、重音標記）
+    const DEFAULT_VOCAB = [
+      {
+        id: 'v1',
+        word: 'дела́ть / сде́лать',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ В.п. (第四格)',
+        category: 'verb',
+        meaning: '做、製作、完成',
+        exampleRu: 'Я уже́ сде́лал дома́шнее зада́ние.',
+        exampleZh: '我已經做完家庭作業了。',
+        starred: true
+      },
+      {
+        id: 'v2',
+        word: 'покупа́ть / купи́ть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ В.п. (第四格)',
+        category: 'verb',
+        meaning: '購買、買',
+        exampleRu: 'Вчера́ мы купи́ли биле́ты в теа́тр.',
+        exampleZh: '昨天我們買了劇院的票。',
+        starred: false
+      },
+      {
+        id: 'v3',
+        word: 'объясня́ть / объясни́ть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ Д.п. (給誰) + В.п. (什麼)',
+        category: 'verb',
+        meaning: '解釋、說明',
+        exampleRu: 'Преподава́тель хорошо́ объясни́л нам э́ту те́му.',
+        exampleZh: '老師向我們很好地解釋了這個主題。',
+        starred: true
+      },
+      {
+        id: 'v4',
+        word: 'путеше́ствовать',
+        pos: '動詞 (未完成體)',
+        grammarTag: 'по + Д.п. (在某地旅行)',
+        category: 'case',
+        meaning: '旅行、旅遊',
+        exampleRu: 'Ле́том мы лю́бим путеше́ствовать по Росси́и.',
+        exampleZh: '夏天我們喜歡在俄羅斯各地旅行。',
+        starred: false
+      },
+      {
+        id: 'v5',
+        word: 'интересова́ться',
+        pos: '反身動詞 (未完成體)',
+        grammarTag: '+ Т.п. (第五格 / 對某事感興趣)',
+        category: 'case',
+        meaning: '對……感興趣',
+        exampleRu: 'Мой брат давно́ интересу́ется ру́сской литерату́рой.',
+        exampleZh: '我哥哥很久以前就對俄羅斯文學感興趣。',
+        starred: true
+      },
+      {
+        id: 'v6',
+        word: 'опа́здывать / опозда́ть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: 'на + В.п. (遲到某事)',
+        category: 'case',
+        meaning: '遲到、誤點',
+        exampleRu: 'Извини́те, я не хоте́л опозда́ть на встре́чу.',
+        exampleZh: '抱歉，我不是故意開會遲到的。',
+        starred: false
+      },
+      {
+        id: 'v7',
+        word: 'забыва́ть / забы́ть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ В.п. 或 + Инф. (動詞原形)',
+        category: 'verb',
+        meaning: '忘記',
+        exampleRu: 'Не забу́дь закры́ть окно́ пе́ред вы́ходом.',
+        exampleZh: '出門前別忘了關窗戶。',
+        starred: false
+      },
+      {
+        id: 'v8',
+        word: 'помога́ть / помо́чь',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ Д.п. (幫助某人)',
+        category: 'case',
+        meaning: '幫助、協助',
+        exampleRu: 'Мо́жешь помо́чь мне перевести́ э́тот текст?',
+        exampleZh: '你可以幫我翻譯這篇文章嗎？',
+        starred: true
+      },
+      {
+        id: 'v9',
+        word: 'встреча́ться / встре́титься',
+        pos: '反身動詞 (未完成體 / 完成體)',
+        grammarTag: 'с + Т.п. (與某人見面)',
+        category: 'case',
+        meaning: '見面、會面',
+        exampleRu: 'За́втра ве́чером я встреча́юсь с друзья́ми в це́нтре.',
+        exampleZh: '明天晚上我要和朋友在市中心見面。',
+        starred: false
+      },
+      {
+        id: 'v10',
+        word: 'зака́зывать / заказа́ть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ В.п. (預訂/點餐)',
+        category: 'verb',
+        meaning: '點餐、預訂',
+        exampleRu: 'Мы уже́ заказа́ли сто́лик на двои́х.',
+        exampleZh: '我們已經預訂了一張兩人桌。',
+        starred: false
+      },
+      {
+        id: 'v11',
+        word: 'привыка́ть / привы́кнуть',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: 'к + Д.п. (習慣於……)',
+        category: 'case',
+        meaning: '習慣、適應',
+        exampleRu: 'Я бы́стро привы́к к хо́лодной пого́де.',
+        exampleZh: '我很快就習慣了寒冷的天氣。',
+        starred: true
+      },
+      {
+        id: 'v12',
+        word: 'выбира́ть / вы́брать',
+        pos: '動詞 (未完成體 / 完成體)',
+        grammarTag: '+ В.п. (選擇)',
+        category: 'verb',
+        meaning: '選擇、挑選',
+        exampleRu: 'Тру́дно вы́брать пода́рок для ма́мы.',
+        exampleZh: '很難幫媽媽挑選禮物。',
+        starred: false
+      }
+    ];
+
+    // 預設 A2 格位與動詞體題庫
+    const DEFAULT_DRILLS = [
+      {
+        id: 'd1',
+        type: 'cases',
+        tag: '第四格 (В.п.) vs 第六格 (П.п.)',
+        sentence: 'Вчера́ ве́чером мы ходи́ли в ______ (но́вый музе́й).',
+        fullSentence: 'Вчера́ ве́чером мы ходи́ли в но́вый музе́й.',
+        translation: '昨天晚上我們去了新博物館。',
+        answer: 'но́вый музе́й',
+        options: ['но́вый музе́й', 'но́вом музе́е', 'но́вого музе́я', 'но́вым музе́ем'],
+        explanation: '動詞 ходить 表示「有方向性的移動（去哪裡）」，搭配前置詞 в 時必須使用第四格（受格）。陽性無生命名詞的第四格與主格同形，因此是 но́вый музе́й。'
+      },
+      {
+        id: 'd2',
+        type: 'aspect',
+        tag: '動詞體選擇 (未完成體 vs 完成體)',
+        sentence: 'Ка́ждый день у́тром я ______ (пи́ть / вы́пить) ча́шку ко́фе.',
+        fullSentence: 'Ка́ждый день у́тром я пью ча́шку ко́фе.',
+        translation: '每天早上我都會喝一杯咖啡。',
+        answer: 'пью',
+        options: ['пью', 'вы́пью', 'вы́пил', 'пила́'],
+        explanation: '句中有時間關鍵字「Ка́ждый день（每天）」，表示重複性、習慣性的動作，必須使用未完成體（НСВ）現在式 пью。'
+      },
+      {
+        id: 'd3',
+        type: 'cases',
+        tag: '第五格 (Т.п. 工具格)',
+        sentence: 'Моя́ сестра́ о́чень интересу́ется ______ (ру́сская исто́рия).',
+        fullSentence: 'Моя́ сестра́ о́чень интересу́ется ру́сской исто́рией.',
+        translation: '我妹妹對俄羅斯歷史非常感興趣。',
+        answer: 'ру́сской исто́рией',
+        options: ['ру́сской исто́рией', 'ру́сскую исто́рию', 'ру́сской исто́рии', 'ру́сская исто́рия'],
+        explanation: '反身動詞 интересоваться（對……感興趣）固定支配第五格（工具格）。陰性形容詞 ру́сская 變為 ру́сской，名詞 исто́рия 變為 исто́рией。'
+      },
+      {
+        id: 'd4',
+        type: 'cases',
+        tag: '第二格 (Р.п. 所有格)',
+        sentence: 'У меня́ сего́дня нет ______ (свобо́дное вре́мя).',
+        fullSentence: 'У меня́ сего́дня нет свобо́дного вре́мени.',
+        translation: '我今天沒有空閒時間。',
+        answer: 'свобо́дного вре́мени',
+        options: ['свобо́дного вре́мени', 'свобо́дное вре́мя', 'свобо́дному вре́мени', 'свобо́дным вре́менем'],
+        explanation: '表示「沒有……」的結構「нет + 第二格」。中性名詞 вре́мя 屬於特殊變格（-мя 結尾），第二格為 вре́мени，形容詞則變為 свобо́дного。'
+      },
+      {
+        id: 'd5',
+        type: 'aspect',
+        tag: '動詞體選擇 (結果達成)',
+        sentence: 'Наконе́ц-то я ______ (чита́ть / прочита́ть) э́ту дли́нную кни́гу!',
+        fullSentence: 'Наконе́ц-то я прочита́л э́ту дли́нную кни́гу!',
+        translation: '我終於讀完這本長篇書籍了！',
+        answer: 'прочита́л',
+        options: ['прочита́л', 'чита́л', 'чита́ю', 'бу́ду чита́ть'],
+        explanation: '「Наконе́ц-то（終於）」強調動作已經圓滿達成結果（把書看完了），因此必須使用完成體（СВ）過去式 прочита́л。'
+      },
+      {
+        id: 'd6',
+        type: 'cases',
+        tag: '第三格 (Д.п. 與格)',
+        sentence: 'Я хочу́ купи́ть пода́рок ______ (мой лу́чший друг).',
+        fullSentence: 'Я хочу́ купи́ть пода́рок моему́ лу́чшему дру́гу.',
+        translation: '我想買份禮物給我最好的朋友。',
+        answer: 'моему́ лу́чшему дру́гу',
+        options: ['моему́ лу́чшему дру́гу', 'моего́ лу́чшего дру́га', 'мои́м лу́чшим дру́гом', 'моём лу́чшем дру́ге'],
+        explanation: '表示「給某人（動作的接收對象）」使用第三格（與格）。陽性單數第三格變化：мой → моему́，лу́чший → лу́чшему，друг → дру́гу。'
+      }
+    ];
+
+    let vocabList = [];
+    let drillList = [];
+    let currentDrill = null;
+    let isTypingDrillMode = false;
+    let drillStats = { score: 0, streak: 0 };
+    let currentScenario = '自由聊天 (Свободная тема)';
+    let tutorHistory = [];
+
+    // =========================================================================
+    // 2. 初始化與 LocalStorage 載入
+    // =========================================================================
+    function initApp() {
+      // 載入主題設定
+      const savedTheme = localStorage.getItem('ru_a2_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeIcon').className = 'ph ph-moon text-lg';
+      } else {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').className = 'ph ph-sun text-lg';
+      }
+
+      // 載入生詞庫
+      const savedVocab = localStorage.getItem('ru_a2_vocab');
+      vocabList = savedVocab ? JSON.parse(savedVocab) : [...DEFAULT_VOCAB];
+      saveVocabToStorage();
+      renderVocabList();
+
+      // 載入題庫與分數
+      const savedDrills = localStorage.getItem('ru_a2_drills');
+      drillList = savedDrills ? JSON.parse(savedDrills) : [...DEFAULT_DRILLS];
+      const savedStats = localStorage.getItem('ru_a2_drill_stats');
+      if (savedStats) drillStats = JSON.parse(savedStats);
+      updateDrillStatsUI();
+      nextDrillQuestion();
+
+      // 初始化虛擬鍵盤與語伴對話
+      renderVirtualKeyboard();
+      resetTutorChat(true);
+    }
+
+    function saveVocabToStorage() {
+      localStorage.setItem('ru_a2_vocab', JSON.stringify(vocabList));
+      document.getElementById('vocabCountBadge').textContent = vocabList.length;
+    }
+
+    // =========================================================================
+    // 3. 介面導覽、主題與Toast提示
+    // =========================================================================
+    function switchTab(tabName) {
+      ['vocab', 'drill', 'tutor'].forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('border-indigo-500', 'text-indigo-600', 'dark:text-indigo-400');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('border-indigo-500', 'text-indigo-600', 'dark:text-indigo-400');
+          btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.className = 'ph ph-moon text-lg';
+        localStorage.setItem('ru_a2_theme', 'light');
+      } else {
+        html.classList.add('dark');
+        icon.className = 'ph ph-sun text-lg';
+        localStorage.setItem('ru_a2_theme', 'dark');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. 俄語語音合成 (Web Speech API TTS)
+    // =========================================================================
+    function toggleSpeechRate() {
+      speechRate = speechRate === 1.0 ? 0.72 : 1.0;
+      document.getElementById('speedLabel').textContent = speechRate === 1.0 ? '語速 1.0x' : '慢速 0.75x';
+      showToast(`已切換為${speechRate === 1.0 ? '正常語速 (1.0x)' : '慢速跟讀 (0.75x)'}`);
+    }
+
+    function speakRussian(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音朗讀功能', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      // 移除重音符號 \u0301，避免某些 TTS 引擎將重音母音斷開念錯
+      const cleanText = text.replace(/\u0301/g, '').replace(/\//g, ' , ');
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'ru-RU';
+      utterance.rate = speechRate;
+
+      // 嘗試選取最佳俄語語音
+      const voices = window.speechSynthesis.getVoices();
+      const ruVoice = voices.find(v => v.lang.includes('ru'));
+      if (ruVoice) utterance.voice = ruVoice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 預載語音列表
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // =========================================================================
+    // 5. Gemini API 呼叫封裝 (含指數退避重試)
+    // =========================================================================
+    async function callGeminiAPI(payload, retries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return text;
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(res => setTimeout(res, Math.pow(2, i) * 1000));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. 模組 1: A2 專屬生詞庫邏輯
+    // =========================================================================
+    function setVocabFilter(filter) {
+      currentVocabFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white transition';
+      }
+      renderVocabList();
+    }
+
+    function renderVocabList() {
+      const grid = document.getElementById('vocabGrid');
+      const query = document.getElementById('vocabSearchInput').value.trim().toLowerCase().replace(/\u0301/g, '');
+
+      const filtered = vocabList.filter(item => {
+        if (currentVocabFilter === 'verb' && item.category !== 'verb') return false;
+        if (currentVocabFilter === 'case' && item.category !== 'case') return false;
+        if (currentVocabFilter === 'star' && !item.starred) return false;
+
+        if (query) {
+          const cleanWord = item.word.toLowerCase().replace(/\u0301/g, '');
+          const matchWord = cleanWord.includes(query);
+          const matchMeaning = item.meaning.toLowerCase().includes(query);
+          const matchTag = item.grammarTag.toLowerCase().includes(query);
+          return matchWord || matchMeaning || matchTag;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">找不到符合條件的生詞，試著用上方 AI 功能新增吧！</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-400/50 transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="cyrillic-text text-xl font-bold text-slate-900 dark:text-white tracking-wide">${item.word}</h3>
+                  <button onclick="speakRussian('${item.word.replace(/'/g, "\\'")}')" title="朗讀單字" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 transition">
+                    <i class="ph ph-speaker-high text-base"></i>
+                  </button>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${item.pos}</p>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="toggleStarVocab('${item.id}')" title="標記重點複習" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ${item.starred ? 'text-amber-400' : 'text-slate-400'}">
+                  <i class="ph ${item.starred ? 'ph-star-fill' : 'ph-star'} text-lg"></i>
+                </button>
+                <button onclick="deleteVocab('${item.id}')" title="刪除此單字" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-400 hover:text-rose-500 transition">
+                  <i class="ph ph-trash text-lg"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center gap-2 flex-wrap">
+              <span class="text-base font-bold text-indigo-600 dark:text-indigo-400">${item.meaning}</span>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                ${item.grammarTag}
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 dark:bg-slate-950/80 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800/80 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <p class="cyrillic-text text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">${item.exampleRu}</p>
+              <button onclick="speakRussian('${item.exampleRu.replace(/'/g, "\\'")}')" title="朗讀例句" class="p-1 rounded-md text-slate-400 hover:text-indigo-500 shrink-0 transition">
+                <i class="ph ph-play-circle text-lg"></i>
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${item.exampleZh}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleStarVocab(id) {
+      const target = vocabList.find(v => v.id === id);
+      if (target) {
+        target.starred = !target.starred;
+        saveVocabToStorage();
+        renderVocabList();
+      }
+    }
+
+    function deleteVocab(id) {
+      vocabList = vocabList.filter(v => v.id !== id);
+      saveVocabToStorage();
+      renderVocabList();
+      showToast('已從生詞庫移除該單字');
+    }
+
+    async function generateWordWithAI() {
+      const inputEl = document.getElementById('newWordInput');
+      const rawWord = inputEl.value.trim();
+      if (!rawWord) {
+        showToast('請先輸入想查詢的俄文單字或片語', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('addWordAiBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i><span>解析重音與文法中...</span>`;
+
+      try {
+        const prompt = `你是一位專業的俄文老師，學生目前是 A2 程度，母語是繁體中文。
+請分析這個俄文單字或片語：「${rawWord}」。
+要求：
+1. word: 給出標準原型，如果是動詞請務必給出「未完成體 / 完成體」配對（例如：дела́ть / сде́лать），並且所有俄文母音重音處**必須**加上 Unicode 重音符號 (\\u0301)。
+2. pos: 詞性說明（繁體中文，例如：動詞 (未完成體 / 完成體) 或 名詞 (陰性)）。
+3. grammarTag: 該詞最關鍵的格位搭配或變位提示（例如：+ В.п. 或 на + В.п. / П.п.）。
+4. category: 若主要考點為動詞體請填 "verb"，若主要考點為格位或前置詞請填 "case"。
+5. meaning: 精準的繁體中文釋義。
+6. exampleRu: 造一個符合 A2 程度的實用俄文例句，所有俄文單字**必須**標上重音符號 (\\u0301)。
+7. exampleZh: 例句的繁體中文翻譯。`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                word: { type: "STRING" },
+                pos: { type: "STRING" },
+                grammarTag: { type: "STRING" },
+                category: { type: "STRING", enum: ["verb", "case"] },
+                meaning: { type: "STRING" },
+                exampleRu: { type: "STRING" },
+                exampleZh: { type: "STRING" }
+              },
+              required: ["word", "pos", "grammarTag", "category", "meaning", "exampleRu", "exampleZh"]
+            }
+          }
+        };
+
+        const jsonStr = await callGeminiAPI(payload);
+        const parsed = JSON.parse(jsonStr);
+
+        const newItem = {
+          id: 'v_' + Date.now(),
+          ...parsed,
+          starred: true
+        };
+
+        vocabList.unshift(newItem);
+        saveVocabToStorage();
+        renderVocabList();
+        inputEl.value = '';
+        showToast(`已成功收錄「${parsed.word}」！`, 'success');
+      } catch (error) {
+        showToast('AI 解析失敗，請稍後再試一次', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-magic-wand text-lg"></i><span>AI 生成並收錄</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 7. 模組 2: 格位與動詞體特訓邏輯
+    // =========================================================================
+    function updateDrillStatsUI() {
+      document.getElementById('drillScoreText').textContent = drillStats.score;
+      document.getElementById('drillStreakText').textContent = drillStats.streak;
+      localStorage.setItem('ru_a2_drill_stats', JSON.stringify(drillStats));
+    }
+
+    function toggleDrillMode() {
+      isTypingDrillMode = !isTypingDrillMode;
+      const btn = document.getElementById('drillModeToggleBtn');
+      const optArea = document.getElementById('drillOptionsArea');
+      const typArea = document.getElementById('drillTypingArea');
+
+      if (isTypingDrillMode) {
+        btn.textContent = '切換為四選一模式';
+        optArea.classList.add('hidden');
+        typArea.classList.remove('hidden');
+        document.getElementById('drillTypingInput').value = '';
+        document.getElementById('drillTypingInput').focus();
+      } else {
+        btn.textContent = '切換為手寫拼字模式';
+        optArea.classList.remove('hidden');
+        typArea.classList.add('hidden');
+      }
+    }
+
+    function nextDrillQuestion(resetPool = false) {
+      const cat = document.getElementById('drillCategorySelect').value;
+      let pool = drillList;
+      if (cat !== 'all') {
+        pool = drillList.filter(d => d.type === cat);
+      }
+      if (pool.length === 0) pool = drillList;
+
+      // 避免連續抽到同一題
+      let candidates = pool.filter(d => !currentDrill || d.id !== currentDrill.id);
+      if (candidates.length === 0) candidates = pool;
+      currentDrill = candidates[Math.floor(Math.random() * candidates.length)];
+
+      // 重置 UI
+      document.getElementById('drillFeedbackBox').classList.add('hidden');
+      document.getElementById('drillTagBadge').textContent = currentDrill.tag;
+      document.getElementById('drillSentence').textContent = currentDrill.sentence;
+      document.getElementById('drillTranslation').textContent = currentDrill.translation;
+      document.getElementById('drillTypingInput').value = '';
+
+      // 渲染隨機排列的選項
+      const shuffled = [...currentDrill.options].sort(() => Math.random() - 0.5);
+      const optArea = document.getElementById('drillOptionsArea');
+      optArea.innerHTML = shuffled.map(opt => `
+        <button onclick="submitDrillOption(this, '${opt.replace(/'/g, "\\'")}')" class="drill-opt-btn cyrillic-text text-left px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 font-semibold text-base transition flex items-center justify-between">
+          <span>${opt}</span>
+          <i class="ph ph-circle text-slate-400"></i>
+        </button>
+      `).join('');
+    }
+
+    function submitDrillOption(btnEl, selected) {
+      // 鎖定所有選項按鈕
+      document.querySelectorAll('.drill-opt-btn').forEach(b => b.disabled = true);
+
+      const cleanSelected = selected.replace(/\u0301/g, '').trim().toLowerCase();
+      const cleanAnswer = currentDrill.answer.replace(/\u0301/g, '').trim().toLowerCase();
+      const isCorrect = cleanSelected === cleanAnswer;
+
+      if (isCorrect) {
+        btnEl.classList.remove('border-slate-200', 'dark:border-slate-700');
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400');
+        btnEl.querySelector('i').className = 'ph ph-check-circle-fill text-emerald-500 text-xl';
+      } else {
+        btnEl.classList.remove('border-slate-200', 'dark:border-slate-700');
+        btnEl.classList.add('border-rose-500', 'bg-rose-500/10', 'text-rose-600', 'dark:text-rose-400');
+        btnEl.querySelector('i').className = 'ph ph-x-circle-fill text-rose-500 text-xl';
+      }
+
+      handleDrillResult(isCorrect);
+    }
+
+    function checkTypedDrillAnswer() {
+      const userVal = document.getElementById('drillTypingInput').value.replace(/\u0301/g, '').trim().toLowerCase();
+      if (!userVal) {
+        showToast('請輸入答案或切換回選擇題模式', 'error');
+        return;
+      }
+      const cleanAnswer = currentDrill.answer.replace(/\u0301/g, '').trim().toLowerCase();
+      const isCorrect = userVal === cleanAnswer;
+      handleDrillResult(isCorrect);
+    }
+
+    function handleDrillResult(isCorrect) {
+      const box = document.getElementById('drillFeedbackBox');
+      const title = document.getElementById('drillFeedbackTitle');
+      const exp = document.getElementById('drillExplanationText');
+
+      // 顯示完整解答句子並朗讀
+      document.getElementById('drillSentence').textContent = currentDrill.fullSentence;
+      speakRussian(currentDrill.fullSentence);
+
+      box.classList.remove('hidden', 'border-emerald-500/40', 'bg-emerald-500/10', 'border-rose-500/40', 'bg-rose-500/10');
+
+      if (isCorrect) {
+        drillStats.score += 1;
+        drillStats.streak += 1;
+        box.classList.add('border-emerald-500/40', 'bg-emerald-500/10');
+        title.className = 'font-bold text-sm flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400';
+        title.innerHTML = `<i class="ph ph-check-circle-fill text-lg"></i> 答對了！正確答案：${currentDrill.answer}`;
+      } else {
+        drillStats.streak = 0;
+        box.classList.add('border-rose-500/40', 'bg-rose-500/10');
+        title.className = 'font-bold text-sm flex items-center gap-1.5 text-rose-600 dark:text-rose-400';
+        title.innerHTML = `<i class="ph ph-warning-circle-fill text-lg"></i> 答錯囉！正確答案是：${currentDrill.answer}`;
+      }
+
+      exp.textContent = currentDrill.explanation;
+      updateDrillStatsUI();
+    }
+
+    function speakCurrentDrill() {
+      if (currentDrill) {
+        speakRussian(currentDrill.fullSentence);
+      }
+    }
+
+    async function generateNewDrillsWithAI() {
+      const btn = document.getElementById('generateDrillAiBtn');
+      const cat = document.getElementById('drillCategorySelect').value;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="ph ph-spinner animate-spin text-sm"></i><span>出題中...</span>`;
+
+      try {
+        const focusDesc = cat === 'cases' ? '俄文第二格至第六格變化（包含前置詞 в/на/с/к/по）' :
+                          cat === 'aspect' ? '俄文動詞完成體 (СВ) 與未完成體 (НСВ) 的時態與語境選擇' :
+                          '綜合俄文六格變化與動詞體選擇';
+
+        const prompt = `請為 A2 程度的俄文學習者設計 4 題高質量的克漏字測驗，主題聚焦於：「${focusDesc}」。
+要求：
+1. 所有俄文句子與選項**必須**標上正確的重音符號 (\\u0301)。
+2. sentence 欄位中請用 ______ 代表空格，並在括號內附上提示原型（例如：Мы долго говори́ли о ______ (но́вый прое́кт).）。
+3. fullSentence 為填入正確答案後的完整俄文句子。
+4. options 必須包含 4 個具有干擾性的俄文變化形式，其中第一個必須是與 answer 完全一致的正確答案。
+5. explanation 用繁體中文清楚解釋為什麼選這個格位或動詞體。`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  type: { type: "STRING", enum: ["cases", "aspect"] },
+                  tag: { type: "STRING" },
+                  sentence: { type: "STRING" },
+                  fullSentence: { type: "STRING" },
+                  translation: { type: "STRING" },
+                  answer: { type: "STRING" },
+                  options: { type: "ARRAY", items: { type: "STRING" } },
+                  explanation: { type: "STRING" }
+                },
+                required: ["type", "tag", "sentence", "fullSentence", "translation", "answer", "options", "explanation"]
+              }
+            }
+          }
+        };
+
+        const jsonStr = await callGeminiAPI(payload);
+        const newQuestions = JSON.parse(jsonStr).map((q, idx) => ({
+          id: 'ai_d_' + Date.now() + '_' + idx,
+          ...q
+        }));
+
+        drillList = [...newQuestions, ...drillList];
+        localStorage.setItem('ru_a2_drills', JSON.stringify(drillList));
+        nextDrillQuestion();
+        showToast(`已成功新增 ${newQuestions.length} 題 AI 專屬特訓題！`, 'success');
+      } catch (err) {
+        showToast('AI 生成題庫失敗，請稍後再試', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="ph ph-sparkle text-sm"></i><span>AI 生成新題庫</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 8. 模組 3: AI 俄文語伴與糾錯室邏輯
+    // =========================================================================
+    function setTutorScenario(scenario) {
+      currentScenario = scenario;
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        if (btn.textContent.includes(scenario.split(' ')[0])) {
+          btn.className = 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white shrink-0 transition';
+        } else {
+          btn.className = 'scenario-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition';
+        }
+      });
+      resetTutorChat();
+    }
+
+    function resetTutorChat(silent = false) {
+      tutorHistory = [];
+      const container = document.getElementById('chatMessagesContainer');
+      const greetings = {
+        '自由聊天 (Свободная тема)': {
+          ru: 'Приве́т! Как прошли́ твои́ дни́? О чём ты хо́чешь сего́дня поговори́ть?',
+          zh: '嗨！你最近過得怎麼樣？今天想聊些什麼呢？'
+        },
+        '莫斯科咖啡廳點餐 (В кафе)': {
+          ru: 'До́брый день! Добро́ пожа́ловать в на́ше кафе́. Что вы бу́дете зака́зывать?',
+          zh: '午安！歡迎來到我們的咖啡廳。請問您要點些什麼？'
+        },
+        '週末計畫與邀請 (Планы на выходные)': {
+          ru: 'Приве́т! Какие у тебя́ пла́ны на эти выходны́е? Мо́жет быть, пойдём в кино́ или в парк?',
+          zh: '嗨！你這週末有什麼計畫？或許我們可以去看電影或去公園？'
+        },
+        '問路與搭乘地鐵 (В метро / На улице)': {
+          ru: 'Здра́вствуйте! Вы не подска́жете, как дое́хать до Кра́сной пло́щади на метро́?',
+          zh: '您好！請問您能告訴我搭地鐵怎麼去紅場嗎？'
+        }
+      };
+
+      const startMsg = greetings[currentScenario] || greetings['自由聊天 (Свободная тема)'];
+      container.innerHTML = '';
+      appendAiMessageBubble(startMsg.ru, startMsg.zh, null);
+      if (!silent) showToast(`已切換情境：${currentScenario}`);
+    }
+
+    function appendUserMessageBubble(text) {
+      const container = document.getElementById('chatMessagesContainer');
+      const div = document.createElement('div');
+      div.className = 'self-end max-w-[85%] sm:max-w-[75%] space-y-1 animate-fade-in';
+      div.innerHTML = `
+        <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-sm">
+          <p class="cyrillic-text text-base leading-relaxed">${escapeHtml(text)}</p>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendAiMessageBubble(replyRu, replyZh, correctionObj) {
+      const container = document.getElementById('chatMessagesContainer');
+      const div = document.createElement('div');
+      div.className = 'self-start max-w-[92%] sm:max-w-[82%] space-y-2 animate-fade-in';
+
+      let correctionHtml = '';
+      if (correctionObj && correctionObj.hasMistake) {
+        correctionHtml = `
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs space-y-1.5">
+            <div class="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <i class="ph ph-pencil-simple-line text-sm"></i>
+              <span>文法與表達小建議</span>
+            </div>
+            <p class="cyrillic-text text-sm font-semibold text-slate-800 dark:text-slate-100">
+              更道地的說法：${escapeHtml(correctionObj.betterExpression)}
+            </p>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+              ${escapeHtml(correctionObj.explanationZh)}
+            </p>
+          </div>
+        `;
+      } else if (correctionObj && !correctionObj.hasMistake) {
+        correctionHtml = `
+          <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+            <i class="ph ph-check-circle-fill text-sm"></i>
+            <span>這句俄文非常自然正確！繼續保持！</span>
+          </div>
+        `;
+      }
+
+      div.innerHTML = `
+        ${correctionHtml}
+        <div class="bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 px-4 py-3.5 rounded-2xl rounded-tl-sm border border-slate-200 dark:border-slate-700/80 space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <p class="cyrillic-text text-base font-medium leading-relaxed">${escapeHtml(replyRu)}</p>
+            <button onclick="speakRussian('${replyRu.replace(/'/g, "\\'")}')" title="朗讀 AI 回覆" class="p-1.5 rounded-lg bg-white/80 dark:bg-slate-700 hover:text-indigo-500 shrink-0 transition">
+              <i class="ph ph-speaker-high text-base"></i>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-700/70 pt-1.5">
+            ${escapeHtml(replyZh)}
+          </p>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendTutorMessage() {
+      const inputEl = document.getElementById('tutorInput');
+      const userText = inputEl.value.trim();
+      if (!userText) return;
+
+      const btn = document.getElementById('sendTutorBtn');
+      inputEl.value = '';
+      appendUserMessageBubble(userText);
+
+      btn.disabled = true;
+      btn.innerHTML = `<i class="ph ph-spinner animate-spin text-base"></i><span>思考中</span>`;
+
+      try {
+        const systemPrompt = `你是一位友善、耐心的俄羅斯母語家教，正在與一位 A2 程度（母語繁體中文）的學生進行情境對話練習。
+目前練習情境：「${currentScenario}」。
+請針對學生剛才說的話進行兩項任務：
+1. 檢查學生的俄文是否有格位詞尾錯誤、動詞體錯誤或用詞不自然的地方（忽略大小寫或缺少重音符號的小問題，專注在文法與語意）。如果有錯誤或不自然，將 hasMistake 設為 true，並提供更道地的俄文說法（標上重音符號 \\u0301）以及繁體中文解析；如果完全正確自然，將 hasMistake 設為 false。
+2. 延續目前情境，用符合 A2-B1 難度的自然俄文回覆學生並提出一個引導性問題（所有俄文單字**必須**標上重音符號 \\u0301），同時附上繁體中文翻譯。`;
+
+        tutorHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+        const payload = {
+          contents: tutorHistory,
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                hasMistake: { type: "BOOLEAN" },
+                betterExpression: { type: "STRING" },
+                explanationZh: { type: "STRING" },
+                replyRu: { type: "STRING" },
+                replyZh: { type: "STRING" }
+              },
+              required: ["hasMistake", "betterExpression", "explanationZh", "replyRu", "replyZh"]
+            }
+          }
+        };
+
+        const jsonStr = await callGeminiAPI(payload);
+        const parsed = JSON.parse(jsonStr);
+
+        tutorHistory.push({ role: 'model', parts: [{ text: parsed.replyRu }] });
+
+        appendAiMessageBubble(parsed.replyRu, parsed.replyZh, {
+          hasMistake: parsed.hasMistake,
+          betterExpression: parsed.betterExpression,
+          explanationZh: parsed.explanationZh
+        });
+        speakRussian(parsed.replyRu);
+      } catch (err) {
+        showToast('AI 語伴連線逾時，請再發送一次', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>發送</span><i class="ph ph-paper-plane-right text-base"></i>`;
+      }
+    }
+
+    // =========================================================================
+    // 9. 虛擬俄文鍵盤模組 (ЙЦУКЕН 標準佈局)
+    // =========================================================================
+    const RU_KB_ROWS = [
+      ['й', 'ц', 'у', 'к', 'е', 'н', 'г', 'ш', 'щ', 'з', 'х', 'ъ'],
+      ['ф', 'ы', 'в', 'а', 'п', 'р', 'о', 'л', 'д', 'ж', 'э'],
+      ['я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю', 'ё']
+    ];
+
+    function toggleKeyboard() {
+      const kb = document.getElementById('virtualKeyboard');
+      kb.classList.toggle('hidden');
+    }
+
+    function toggleKeyboardCaps() {
+      kbIsUpper = !kbIsUpper;
+      renderVirtualKeyboard();
+    }
+
+    function renderVirtualKeyboard() {
+      const container = document.getElementById('kbRowsContainer');
+      container.innerHTML = RU_KB_ROWS.map((row, rIdx) => {
+        const keysHtml = row.map(char => {
+          const displayChar = kbIsUpper ? char.toUpperCase() : char;
+          return `
+            <button type="button" onclick="insertRussianChar('${displayChar}')" class="cyrillic-text flex-1 min-w-[26px] sm:min-w-[36px] h-9 sm:h-10 rounded-lg bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/50 active:scale-95 border border-slate-300 dark:border-slate-700 font-semibold text-sm sm:text-base text-slate-800 dark:text-slate-100 shadow-xs transition">
+              ${displayChar}
+            </button>
+          `;
+        }).join('');
+
+        // 在最後一列加入空白鍵與退格鍵
+        if (rIdx === 2) {
+          return `
+            <div class="flex justify-center gap-1 sm:gap-1.5">
+              ${keysHtml}
+              <button type="button" onclick="insertRussianChar(' ')" class="px-3 sm:px-5 h-9 sm:h-10 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-medium transition">
+                空白
+              </button>
+              <button type="button" onclick="backspaceRussianChar()" class="px-3 h-9 sm:h-10 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 flex items-center justify-center transition">
+                <i class="ph ph-backspace text-base"></i>
+              </button>
+            </div>
+          `;
+        }
+        return `<div class="flex justify-center gap-1 sm:gap-1.5">${keysHtml}</div>`;
+      }).join('');
+    }
+
+    function getActiveTargetInput() {
+      if (lastFocusedInput && document.body.contains(lastFocusedInput) && !lastFocusedInput.closest('.hidden')) {
+        return lastFocusedInput;
+      }
+      // 根據目前開啟的分頁自動尋找預設輸入框
+      if (!document.getElementById('section-vocab').classList.contains('hidden')) {
+        return document.getElementById('newWordInput');
+      }
+      if (!document.getElementById('section-drill').classList.contains('hidden') && isTypingDrillMode) {
+        return document.getElementById('drillTypingInput');
+      }
+      if (!document.getElementById('section-tutor').classList.contains('hidden')) {
+        return document.getElementById('tutorInput');
+      }
+      return null;
+    }
+
+    function insertRussianChar(char) {
+      const target = getActiveTargetInput();
+      if (!target) {
+        showToast('請先點擊一個文字輸入框再使用虛擬鍵盤', 'info');
+        return;
+      }
+      const start = target.selectionStart || target.value.length;
+      const end = target.selectionEnd || target.value.length;
+      target.value = target.value.slice(0, start) + char + target.value.slice(end);
+      target.focus();
+      target.setSelectionRange(start + char.length, start + char.length);
+    }
+
+    function backspaceRussianChar() {
+      const target = getActiveTargetInput();
+      if (!target) return;
+      const start = target.selectionStart || target.value.length;
+      const end = target.selectionEnd || target.value.length;
+      if (start === end && start > 0) {
+        target.value = target.value.slice(0, start - 1) + target.value.slice(end);
+        target.focus();
+        target.setSelectionRange(start - 1, start - 1);
+      } else if (start !== end) {
+        target.value = target.value.slice(0, start) + target.value.slice(end);
+        target.focus();
+        target.setSelectionRange(start, start);
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
